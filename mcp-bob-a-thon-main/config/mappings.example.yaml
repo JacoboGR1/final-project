@@ -1,0 +1,38 @@
+supabase:
+  defects_table: tickets_historial
+  fields:
+    row_number: n
+    defect_id_source: hallazgo
+    title: hallazgo
+    responsible: responsable
+    ticket_type: tipo_ticket
+    status: estado
+    module: modulo
+    age_days: antiguedad
+    author: autor
+    category: categoria
+    comment: comentario
+    front: frente
+
+astra:
+  collection: tickets_knowledge
+  fields:
+    source_id: metadata.hallazgo
+    content: content
+    metadata: metadata
+    chunk_order: metadata.ticket_chunk_index
+    chunk_order_fallback: metadata.chunk_index
+    file_name: metadata.file_name
+    page_label: metadata.page_number
+    estado: metadata.estado
+    responsable: metadata.responsable
+    modulo: metadata.modulo
+    tipo_ticket: metadata.tipo_ticket
+    vector: "$vector"
+  vector_search:
+    mode: external_embeddings
+    embedding_provider: watsonx
+    text_sort_key: "$vectorize"
+    vector_sort_key: "$vector"
+
+# Made with Bob

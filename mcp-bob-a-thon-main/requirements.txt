@@ -1,0 +1,12 @@
+fastmcp
+httpx
+ibm-watsonx-ai
+langchain-ibm
+numpy>=2.3,<3
+pandas>=2.3.3,<2.4
+pydantic
+pydantic-settings
+python-dotenv
+PyYAML
+starlette
+uvicorn

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Ejecutivo · Ticket Intelligence{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand-mark">TI</div>
+            <div>
+                <strong>Ticket Intelligence</strong>
+                <span class="topbar-sub">Dashboard Ejecutivo</span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="user-pill">
+                <span class="user-avatar">{{ user.display_name[0]|upper }}</span>
+                {{ user.display_name }}
+                <span class="user-role">Gerencia</span>
+            </span>
+            <a href="/logout" class="btn btn-ghost">Cerrar sesión</a>
+        </div>
+    </header>
+
+    <main class="page-grid">
+
+        <section class="col-main">
+            <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Total tickets</div><div class="kpi-value">{{ stats.total }}</div></div>
+                <div class="kpi"><div class="kpi-label">Abiertos</div><div class="kpi-value">{{ stats.open_count }}</div></div>
+                <div class="kpi"><div class="kpi-label">Resueltos</div><div class="kpi-value">{{ stats.resolved_count }}</div></div>
+                <div class="kpi"><div class="kpi-label">Consultores</div><div class="kpi-value">{{ stats.by_responsable|length }}</div></div>
+            </div>
+
+            <article class="card">
+                <header class="card-header">
+                    <div>
+                        <h2>Reporte ejecutivo</h2>
+                        <p class="card-sub">El agente analiza el panorama completo y entrega un brief para la gerencia.</p>
+                    </div>
+                    <div class="card-actions">
+                        <button id="generate-exec-report" class="btn btn-primary">🤖 Generar reporte ejecutivo</button>
+                    </div>
+                </header>
+                <div id="exec-report-loading" class="hidden">
+                    <div class="loading-row">
+                        <div class="spinner"></div>
+                        <div>
+                            <strong>Procesando…</strong>
+                            <div class="muted">El agente está leyendo Supabase y agregando hallazgos.</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="exec-report-card" class="hidden">
+                    <div class="report-meta">
+                        <span class="muted">status: <span id="exec-status">-</span></span>
+                        <span class="muted">run: <code id="exec-run-id">-</code></span>
+                        <span class="grow"></span>
+                        <button id="exec-download-html" class="btn btn-ghost btn-sm">⬇ HTML</button>
+                        <button id="exec-download-pdf" class="btn btn-ghost btn-sm">⬇ PDF</button>
+                    </div>
+                    <div id="exec-report-body" class="report-body markdown-content"></div>
+                </div>
+            </article>
+
+            <div class="charts-grid">
+                <article class="card chart-card">
+                    <header class="card-header"><h3>Estado de tickets</h3></header>
+                    <div class="chart-frame">
+                        <canvas id="chart-status"></canvas>
+                    </div>
+                </article>
+                <article class="card chart-card">
+                    <header class="card-header"><h3>Tipo</h3></header>
+                    <div class="chart-frame">
+                        <canvas id="chart-type"></canvas>
+                    </div>
+                </article>
+                <article class="card chart-card">
+                    <header class="card-header"><h3>Por categoría</h3></header>
+                    <div class="chart-frame">
+                        <canvas id="chart-category"></canvas>
+                    </div>
+                </article>
+                <article class="card chart-card">
+                    <header class="card-header"><h3>Carga por consultor</h3></header>
+                    <div class="chart-frame">
+                        <canvas id="chart-responsable"></canvas>
+                    </div>
+                </article>
+            </div>
+
+            <article class="card">
+                <header class="card-header"><h3>Tickets ({{ tickets|length }})</h3></header>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Hallazgo</th>
+                                <th>Tipo</th>
+                                <th>Módulo</th>
+                                <th>Categoría</th>
+                                <th>Responsable</th>
+                                <th>Estado</th>
+                                <th>Antigüedad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for t in tickets %}
+                            <tr>
+                                <td><strong>{{ t.hallazgo }}</strong></td>
+                                <td><span class="tag tag-{{ 'def' if t.tipo_ticket == 'Defecto' else 'hal' }}">{{ t.tipo_ticket }}</span></td>
+                                <td>{{ t.modulo }}</td>
+                                <td>{{ t.categoria }}</td>
+                                <td>{{ t.responsable }}</td>
+                                <td><span class="badge {{ 'ok' if t.estado == 'Resuelto' else 'warn' }}">{{ t.estado }}</span></td>
+                                <td>{{ t.antiguedad }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <aside class="col-side">
+            <div class="card">
+                <header class="card-header"><h3>🔔 Asistente IA</h3></header>
+                <div class="notification-stack">
+                    {% for n in notifications %}
+                    <div class="notification notification-{{ n.type }}">
+                        <strong>{{ n.title }}</strong>
+                        <p>{{ n.body }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card card-future">
+                <header class="card-header"><h3>💬 Chat ejecutivo</h3></header>
+                <p class="muted">Conversación con el agente sobre el portafolio completo.</p>
+                <button class="btn btn-ghost btn-block" type="button" data-watson-chat-open>Abrir chatbot</button>
+            </div>
+            <div class="card card-future">
+                <header class="card-header"><h3>🔮 Predictivo</h3></header>
+                <p class="muted">Próximamente: pronóstico de SLA y riesgos por categoría.</p>
+                <button class="btn btn-ghost btn-block" disabled>Ver predicciones</button>
+            </div>
+        </aside>
+    </main>
+</div>
+
+<script>
+    window.__STATS__ = {{ stats|tojson }};
+    window.__USER__  = {{ user|tojson }};
+</script>
+<script src="/static/js/executive.js"></script>
+{% endblock %}

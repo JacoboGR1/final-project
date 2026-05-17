@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Portal del Consultor · {{ user.display_name }}{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="brand-mark">TI</div>
+            <div>
+                <strong>Ticket Intelligence</strong>
+                <span class="topbar-sub">Portal del Consultor</span>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span class="user-pill">
+                <span class="user-avatar">{{ user.display_name[0]|upper }}</span>
+                {{ user.display_name }}
+                <span class="user-role">Consultor</span>
+            </span>
+            <a href="/logout" class="btn btn-ghost">Cerrar sesión</a>
+        </div>
+    </header>
+
+    <main class="page-grid">
+
+        <!-- ============ LEFT COLUMN ============ -->
+        <section class="col-main">
+            <!-- KPIs -->
+            <div class="kpi-row">
+                <div class="kpi"><div class="kpi-label">Asignados</div><div class="kpi-value">{{ stats.total }}</div></div>
+                <div class="kpi"><div class="kpi-label">Abiertos</div><div class="kpi-value">{{ stats.by_status.get('Abierto', 0) }}</div></div>
+                <div class="kpi"><div class="kpi-label">Resueltos</div><div class="kpi-value">{{ stats.by_status.get('Resuelto', 0) }}</div></div>
+                <div class="kpi"><div class="kpi-label">Categorías</div><div class="kpi-value">{{ stats.by_category|length }}</div></div>
+            </div>
+
+            <!-- Ticket selector + report generator -->
+            <article class="card">
+                <header class="card-header">
+                    <div>
+                        <h2>Generador de reporte consolidado</h2>
+                        <p class="card-sub">Selecciona uno o más tickets y el agente generará el diagnóstico, causa raíz y plan de acción.</p>
+                    </div>
+                    <div class="card-actions">
+                        <button id="select-all" class="btn btn-ghost btn-sm" type="button">Seleccionar todos</button>
+                        <button id="clear-all" class="btn btn-ghost btn-sm" type="button">Limpiar</button>
+                    </div>
+                </header>
+
+                <div class="ticket-list" id="ticket-list">
+                    {% if tickets %}
+                        {% for t in tickets %}
+                        <label class="ticket-row">
+                            <input
+                                type="checkbox"
+                                class="ticket-check"
+                                value="{{ t.hallazgo }}"
+                                data-status="{{ t.estado|e }}"
+                                data-type="{{ t.tipo_ticket|e }}"
+                                data-category="{{ t.categoria|e }}"
+                                data-module="{{ t.modulo|e }}"
+                            >
+                            <div class="ticket-body">
+                                <div class="ticket-id">
+                                    <span class="tag tag-{{ 'def' if t.tipo_ticket == 'Defecto' else 'hal' }}">{{ t.tipo_ticket }}</span>
+                                    <strong>{{ t.hallazgo }}</strong>
+                                    <span class="ticket-module">· {{ t.modulo }}</span>
+                                </div>
+                                <div class="ticket-meta">
+                                    <span class="badge {{ 'ok' if t.estado == 'Resuelto' else 'warn' }}">{{ t.estado }}</span>
+                                    <span>{{ t.categoria }}</span>
+                                    <span>{{ t.antiguedad }}</span>
+                                </div>
+                                {% if t.propuesta_solucion %}
+                                <div class="ticket-proposal">{{ t.propuesta_solucion }}</div>
+                                {% endif %}
+                            </div>
+                        </label>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No tienes tickets asignados todavía.</div>
+                    {% endif %}
+                </div>
+
+                <footer class="card-footer">
+                    <span id="selected-count" class="muted">0 seleccionados</span>
+                    <button id="generate-report" class="btn btn-primary" type="button" {% if not tickets %}disabled{% endif %}>
+                        🤖 Generar reporte con IA
+                    </button>
+                </footer>
+            </article>
+
+            <!-- Report output -->
+            <article id="report-card" class="card report-card hidden">
+                <header class="card-header">
+                    <div>
+                        <h2>Reporte generado</h2>
+                        <p class="card-sub">
+                            <span id="report-status" class="muted">listo</span>
+                            <span class="muted">·</span>
+                            <span class="muted">run_id: <code id="report-run-id"></code></span>
+                        </p>
+                    </div>
+                    <div class="card-actions">
+                        <button id="download-html" class="btn btn-ghost btn-sm" type="button">⬇ HTML</button>
+                        <button id="download-pdf" class="btn btn-ghost btn-sm" type="button">⬇ PDF</button>
+                    </div>
+                </header>
+                <div id="report-charts" class="report-charts hidden">
+                    <div class="charts-grid report-charts-grid">
+                        <section class="chart-panel chart-card">
+                            <header class="chart-panel-header"><h3>Estado seleccionado</h3></header>
+                            <div class="chart-frame chart-frame-sm">
+                                <canvas id="consultant-chart-status"></canvas>
+                            </div>
+                        </section>
+                        <section class="chart-panel chart-card">
+                            <header class="chart-panel-header"><h3>Tipo de ticket</h3></header>
+                            <div class="chart-frame chart-frame-sm">
+                                <canvas id="consultant-chart-type"></canvas>
+                            </div>
+                        </section>
+                        <section class="chart-panel chart-card">
+                            <header class="chart-panel-header"><h3>Categoría</h3></header>
+                            <div class="chart-frame chart-frame-sm">
+                                <canvas id="consultant-chart-category"></canvas>
+                            </div>
+                        </section>
+                        <section class="chart-panel chart-card">
+                            <header class="chart-panel-header"><h3>Módulo</h3></header>
+                            <div class="chart-frame chart-frame-sm">
+                                <canvas id="consultant-chart-module"></canvas>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+                <div id="report-body" class="report-body markdown-content"></div>
+            </article>
+
+            <article id="report-loading" class="card hidden">
+                <div class="loading-row">
+                    <div class="spinner"></div>
+                    <div>
+                        <strong>El agente está trabajando…</strong>
+                        <div class="muted" id="loading-step">Consultando contexto de tickets en Supabase</div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- ============ RIGHT COLUMN ============ -->
+        <aside class="col-side">
+            <div class="card">
+                <header class="card-header">
+                    <h3>🔔 Asistente IA</h3>
+                </header>
+                <div class="notification-stack">
+                    {% for n in notifications %}
+                    <div class="notification notification-{{ n.type }}">
+                        <strong>{{ n.title }}</strong>
+                        <p>{{ n.body }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <header class="card-header">
+                    <h3>📊 Mi distribución</h3>
+                </header>
+                <div class="mini-stats">
+                    {% for cat, n in stats.by_category.items() %}
+                    <div class="mini-stat">
+                        <span class="mini-stat-label">{{ cat }}</span>
+                        <span class="mini-stat-value">{{ n }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card card-future">
+                <header class="card-header"><h3>💬 Chat con tickets</h3></header>
+                <p class="muted">Pregunta al agente sobre cualquier ticket en lenguaje natural.</p>
+                <button class="btn btn-ghost btn-block" type="button" data-watson-chat-open>Abrir chatbot</button>
+            </div>
+        </aside>
+
+    </main>
+</div>
+
+<script>
+    window.__USER__ = {{ user|tojson }};
+</script>
+<script src="/static/js/consultant.js"></script>
+{% endblock %}

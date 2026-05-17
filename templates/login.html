@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión · Ticket Intelligence{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="auth-logo">TI</div>
+            <h1>Ticket Intelligence Platform</h1>
+            <p>Análisis y recomendaciones potenciadas por agentes IA</p>
+        </div>
+
+        <form method="post" action="/login" class="auth-form">
+            <label class="field">
+                <span>Usuario</span>
+                <input type="text" name="username" placeholder="Tu nombre como aparece en el sistema" required autofocus>
+            </label>
+            <label class="field">
+                <span>Contraseña</span>
+                <input type="password" name="password" placeholder="·····" required value="">
+            </label>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+
+            <div class="auth-meta">
+                <span class="badge {{ 'ok' if supabase_configured else 'warn' }}">
+                    Supabase: {{ 'conectado' if supabase_configured else 'modo local' }}
+                </span>
+                <span class="badge {{ 'ok' if watson_configured else 'warn' }}">
+                    Watson: {{ 'conectado' if watson_configured else 'demo offline' }}
+                </span>
+            </div>
+
+            <p class="auth-hint">
+                Ingresa con el nombre completo del consultor (ej. <em>Juliana Marcela Ortiz</em>)
+                o como administrador con usuario <em>admin</em>. La contraseña por defecto es <code>123</code>.
+            </p>
+        </form>
+    </div>
+</div>
+{% endblock %}

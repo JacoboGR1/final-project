@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Intelligence Platform{% endblock %}
+
+{% block body %}
+<div class="landing-page">
+    <header class="landing-nav">
+        <a class="landing-brand" href="/">
+            <span class="brand-mark">TI</span>
+            <span>Ticket Intelligence</span>
+        </a>
+        <nav class="landing-nav-actions" aria-label="Navegación principal">
+            <a href="#capabilities">Capacidades</a>
+            <a href="#operations">Operación</a>
+            <a class="btn btn-primary" href="/login">Ingresar</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="landing-hero">
+            <div class="landing-hero-bg" aria-hidden="true"></div>
+            <div class="landing-hero-content">
+                <p class="landing-kicker">Gestión inteligente de tickets</p>
+                <h1>Ticket Intelligence Platform</h1>
+                <p class="landing-lead">
+                    Convierte el backlog operativo en reportes accionables, priorización ejecutiva
+                    y recomendaciones asistidas por agentes IBM Watson Orchestrate.
+                </p>
+                <div class="landing-actions">
+                    <a class="btn btn-primary btn-lg" href="/login">Entrar al portal</a>
+                    <a class="btn btn-ghost btn-lg" href="#capabilities">Ver capacidades</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-metrics" aria-label="Indicadores de valor">
+            <div>
+                <strong>2 roles</strong>
+                <span>Consultor y gerencia con vistas especializadas</span>
+            </div>
+            <div>
+                <strong>1 clic</strong>
+                <span>Reportes markdown listos para revisar y exportar</span>
+            </div>
+            <div>
+                <strong>24/7</strong>
+                <span>Chat embebido para consultar contexto de tickets</span>
+            </div>
+        </section>
+
+        <section id="capabilities" class="landing-section">
+            <div class="section-heading">
+                <p class="landing-kicker">De datos a decisiones</p>
+                <h2>Un flujo sobrio para equipos que gestionan incidentes reales.</h2>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <span class="feature-icon">01</span>
+                    <h3>Reportes por consultor</h3>
+                    <p>Selecciona tickets, genera diagnóstico técnico, causa raíz y plan de acción con trazabilidad del run.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon">02</span>
+                    <h3>Vista ejecutiva</h3>
+                    <p>Consolida estado, carga por consultor y tendencias por categoría para una lectura gerencial rápida.</p>
+                </article>
+                <article class="feature-card">
+                    <span class="feature-icon">03</span>
+                    <h3>Asistente conversacional</h3>
+                    <p>Integra el chat de Watson Orchestrate para preguntas en lenguaje natural sobre el portafolio.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="operations" class="landing-section landing-split">
+            <div>
+                <p class="landing-kicker">Operación controlada</p>
+                <h2>Diseñado para demos ejecutivas y trabajo diario.</h2>
+                <p>
+                    La experiencia mantiene el foco en tickets, métricas y acciones. Sin ruido visual:
+                    solo contexto operativo, reportes y señales claras para priorizar.
+                </p>
+            </div>
+            <div class="ops-list">
+                <div><span></span> Fallback local para continuidad de demo.</div>
+                <div><span></span> Gráficas estables y exportación HTML/PDF.</div>
+                <div><span></span> Separación de agentes consultor y ejecutivo.</div>
+            </div>
+        </section>
+    </main>
+</div>
+{% endblock %}
